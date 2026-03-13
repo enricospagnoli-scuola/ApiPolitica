@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Politica — Ministero dei Rapporti con il Parlamento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Reset & Variables ────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #f5f2eb;
+      --bg2:        #ede9e0;
+      --ink:        #1a1612;
+      --ink-faint:  #7a6f60;
+      --red:        #b5001f;
+      --gold:       #c8920a;
+      --green:      #1a6b3a;
+      --border:     #c8bfaa;
+      --card:       #faf8f3;
+      --shadow:     rgba(26,22,18,0.08);
+      --font-body:  'EB Garamond', Georgia, serif;
+      --font-mono:  'DM Mono', 'Courier New', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* ─── Header ───────────────────────────────────────────────── */
+    header {
+      border-bottom: 2px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 0;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.6rem 2rem 1.4rem;
+      display: flex;
+      align-items: flex-end;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .logo-block {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-emblem {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+    }
+
+    .header-titles h1 {
+      font-size: 1.55rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+
+    .header-titles p {
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      color: #b5a98a;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 0.2rem;
+    }
+
+    .header-status {
+      margin-left: auto;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #b5a98a;
+      line-height: 1.6;
+    }
+
+    #status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #888;
+      margin-right: 5px;
+      transition: background 0.4s;
+    }
+
+    #status-dot.ok    { background: #4caf7a; }
+    #status-dot.err   { background: var(--red); }
+    #status-dot.loading { animation: pulse 1s infinite; background: var(--gold); }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    /* ─── Controls Bar ─────────────────────────────────────────── */
+    .controls {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 2rem;
+    }
+
+    .controls-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .controls label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-faint);
+    }
+
+    .filter-btns {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover, .filter-btn.attivo {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .refresh-btn {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.3rem 1rem;
+      border: 1px solid var(--red);
+      background: transparent;
+      color: var(--red);
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.15s;
+    }
+
+    .refresh-btn:hover { background: var(--red); color: #fff; }
+    .refresh-btn:disabled { opacity: 0.5; cursor: default; }
+
+    /* ─── Main Layout ───────────────────────────────────────────── */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* ─── Feed Section ──────────────────────────────────────────── */
+    .feed-section {
+      margin-bottom: 2.5rem;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(12px) }
+      to   { opacity:1; transform:translateY(0) }
+    }
+
+    .feed-header {
+      display: flex;
+      align-items: baseline;
+      gap: 0.8rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .feed-header h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .feed-header .feed-count {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-faint);
+      background: var(--bg2);
+      padding: 0.15rem 0.5rem;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .feed-header .feed-err-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #fff;
+      background: var(--red);
+      padding: 0.15rem 0.6rem;
+      border-radius: 2px;
+    }
+
+    /* ─── Error Message ─────────────────────────────────────────── */
+    .errore-box {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #fff4f5;
+      border: 1px solid #f5c0c4;
+      border-left: 4px solid var(--red);
+      padding: 1rem 1.2rem;
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--red);
+    }
+
+    .errore-box .err-ico { font-size: 1.3rem; }
+
+    /* ─── News Cards Grid ───────────────────────────────────────── */
+    .notizie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1px;
+      border: 1px solid var(--border);
+      background: var(--border);
+    }
+
+    .notizia-card {
+      background: var(--card);
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: background 0.15s;
+    }
+
+    .notizia-card:hover { background: #fff; }
+
+    .notizia-card a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .notizia-card a:hover .notizia-titolo { color: var(--red); }
+
+    .notizia-titolo {
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.35;
+      transition: color 0.15s;
+    }
+
+    .notizia-desc {
+      font-size: 0.87rem;
+      color: var(--ink-faint);
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .notizia-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-faint);
+      letter-spacing: 0.04em;
+      margin-top: 0.2rem;
+      border-top: 1px solid var(--bg2);
+      padding-top: 0.5rem;
+    }
+
+    .notizia-meta .dot { color: var(--border); }
+
+    /* ─── Loader skeleton ───────────────────────────────────────── */
+    .skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1px;
+      border: 1px solid var(--border);
+      background: var(--border);
+    }
+
+    .skeleton-card {
+      background: var(--card);
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .skeleton-line {
+      background: var(--bg2);
+      border-radius: 2px;
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      0%,100% { opacity: 0.6 }
+      50%      { opacity: 1 }
+    }
+
+    /* ─── Toast ─────────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 2px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ─── Footer ────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+      padding: 1.2rem 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-faint);
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    /* ─── Responsive ────────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .header-inner { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .header-status { margin-left: 0; text-align: left; }
+      main { padding: 1.2rem; }
+      .notizie-grid, .skeleton-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── Header ──────────────────────────────────────────────────── -->
+<header>
+  <div class="header-inner">
+    <div class="logo-block">
+      <!-- Stemma semplificato SVG inline -->
+      <svg class="logo-emblem" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="52" height="52" fill="#1a1612"/>
+        <path d="M26 6 L42 18 L42 34 L26 46 L10 34 L10 18 Z" stroke="#c8920a" stroke-width="1.5" fill="none"/>
+        <path d="M26 12 L37 20 L37 32 L26 40 L15 32 L15 20 Z" fill="#c8920a" fill-opacity="0.12"/>
+        <text x="26" y="30" text-anchor="middle" font-family="serif" font-size="14" font-weight="bold" fill="#c8920a">R</text>
+      </svg>
+      <div class="header-titles">
+        <h1>Dashboard Notizie Politiche</h1>
+        <p>Ministero dei Rapporti con il Parlamento — Sistema di monitoraggio</p>
+      </div>
+    </div>
+    <div class="header-status">
+      <div><span id="status-dot"></span><span id="status-text">In attesa</span></div>
+      <div id="update-time">—</div>
+    </div>
+  </div>
+</header>
+
+<!-- ─── Controls ────────────────────────────────────────────────── -->
+<div class="controls">
+  <div class="controls-inner">
+    <label>Fonte:</label>
+    <div class="filter-btns" id="filter-btns">
+      <button class="filter-btn attivo" data-fonte="tutte">Tutte</button>
+      <button class="filter-btn" data-fonte="ansa_politica">📰 ANSA Politica</button>
+      <button class="filter-btn" data-fonte="repubblica">🗞️ Repubblica</button>
+      <button class="filter-btn" data-fonte="corriere">📋 Corriere</button>
+    </div>
+    <button class="refresh-btn" id="refresh-btn" onclick="caricaDati()">↻ Aggiorna</button>
+  </div>
+</div>
+
+<!-- ─── Main ─────────────────────────────────────────────────────── -->
+<main id="main-content">
+  <!-- Skeleton loader iniziale -->
+  <div id="loader">
+    <div style="margin-bottom:2.5rem">
+      <div style="height:1.5rem;width:180px;background:var(--bg2);border-radius:2px;margin-bottom:1rem;animation:shimmer 1.4s infinite"></div>
+      <div class="skeleton-grid">
+        ${[...Array(4)].map(() => `
+        <div class="skeleton-card">
+          <div class="skeleton-line" style="height:14px;width:90%"></div>
+          <div class="skeleton-line" style="height:14px;width:70%"></div>
+          <div class="skeleton-line" style="height:11px;width:50%;margin-top:4px"></div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div id="feeds-container" style="display:none"></div>
+</main>
+
+<!-- ─── Footer ──────────────────────────────────────────────────── -->
+<footer>
+  MINISTERO DEI RAPPORTI CON IL PARLAMENTO &nbsp;|&nbsp; 
+  Sistema di monitoraggio RSS &nbsp;|&nbsp; 
+  Dati aggiornati ogni 5 minuti
+</footer>
+
+<div id="toast"></div>
+
+<script>
+  // ─── Config ──────────────────────────────────────────────────────
+  // In produzione: './api_politica.php'
+  // In demo: usa dati mock per simulare la risposta
+  const API_URL     = './api_politica.php';
+  const DEMO_MODE   = true; // Attiva mock se PHP non disponibile
+  const REFRESH_MS  = 5 * 60 * 1000; // Auto-refresh 5 min
+
+  let fonteAttiva   = 'tutte';
+  let timerRefresh  = null;
+
+  // ─── Mock data (fallback demo) ───────────────────────────────────
+  const MOCK = {
+    successo: true,
+    aggiornato_it: new Date().toLocaleString('it-IT'),
+    fonti: [
+      {
+        id: 'ansa_politica', nome: 'ANSA — Politica', icona: '📰', stato: 'ok',
+        notizie: [
+          { titolo: 'Approvata la legge di bilancio in Commissione', link: '#', descrizione: 'La Commissione Bilancio della Camera ha approvato con 26 voti favorevoli il provvedimento che ora passa all\'esame dell\'Aula.', data_it: '13/03/2026 09:15' },
+          { titolo: 'Governo: fiducia sul decreto sicurezza', link: '#', descrizione: 'Il Consiglio dei Ministri ha posto la questione di fiducia sul decreto sicurezza, aprendo il dibattito parlamentare.', data_it: '13/03/2026 08:40' },
+          { titolo: 'Riforma costituzionale: iter in Senato', link: '#', descrizione: 'Prende avvio l\'iter parlamentare della riforma costituzionale sull\'autonomia differenziata.', data_it: '12/03/2026 18:22' },
+        ]
+      },
+      {
+        id: 'quirinale', nome: 'Quirinale — Comunicati', icona: '🏛️', stato: 'ok',
+        notizie: [
+          { titolo: 'Il Presidente della Repubblica ha firmato il decreto legislativo n. 48', link: '#', descrizione: 'Emanato il decreto legislativo recante disposizioni in materia di riordino del sistema pensionistico.', data_it: '13/03/2026 11:00' },
+          { titolo: 'Messaggio del Presidente alle Camere riunite', link: '#', descrizione: 'Il Capo dello Stato ha inviato un messaggio al Parlamento in seduta comune sul tema della coesione istituzionale.', data_it: '12/03/2026 15:30' },
+        ]
+      },
+      {
+        id: 'camera', nome: 'Camera dei Deputati', icona: '🏟️', stato: 'errore',
+        errore: 'Servizio momentaneamente non disponibile',
+        notizie: []
+      },
+      {
+        id: 'senato', nome: 'Senato della Repubblica', icona: '⚖️', stato: 'ok',
+        notizie: [
+          { titolo: 'Audizione del Ministro dell\'Economia in Commissione Finanze', link: '#', descrizione: 'Il Ministro ha illustrato le previsioni macroeconomiche e i principali interventi della manovra 2026.', data_it: '13/03/2026 10:00' },
+          { titolo: 'Votazione sul calendario dei lavori d\'Aula', link: '#', descrizione: 'L\'Assemblea ha approvato il calendario delle sedute per la settimana del 17-21 marzo.', data_it: '12/03/2026 14:15' },
+          { titolo: 'Insediata la nuova Commissione Speciale', link: '#', descrizione: 'Si è insediata la Commissione Speciale per l\'esame degli atti del Governo.', data_it: '11/03/2026 16:45' },
+        ]
+      }
+    ]
+  };
+
+  // ─── Fetch dati ──────────────────────────────────────────────────
+  async function caricaDati(mostraLoader = false) {
+    impostaStato('loading', 'Aggiornamento in corso…');
+    document.getElementById('refresh-btn').disabled = true;
+
+    if (mostraLoader) {
+      document.getElementById('loader').style.display = 'block';
+      document.getElementById('feeds-container').style.display = 'none';
+    }
+
+    let dati;
+    try {
+      if (DEMO_MODE) {
+        // Simula latenza di rete
+        await new Promise(r => setTimeout(r, 900));
+        dati = MOCK;
+      } else {
+        const url    = fonteAttiva === 'tutte' ? API_URL : `${API_URL}?fonte=${fonteAttiva}`;
+        const res    = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        dati = await res.json();
+      }
+      renderDati(dati);
+      impostaStato('ok', 'Dati aggiornati');
+      document.getElementById('update-time').textContent = dati.aggiornato_it || '—';
+      mostraToast('✓ Feed aggiornati con successo');
+    } catch (e) {
+      impostaStato('err', 'Errore di connessione');
+      renderErroreGlobale(e.message);
+      mostraToast('⚠ Impossibile raggiungere l\'API', true);
+    } finally {
+      document.getElementById('refresh-btn').disabled = false;
+      document.getElementById('loader').style.display = 'none';
+    }
+  }
+
+  // ─── Render dati ─────────────────────────────────────────────────
+  function renderDati(dati) {
+    const container = document.getElementById('feeds-container');
+    container.innerHTML = '';
+    container.style.display = 'block';
+
+    let fontiFiltrate = dati.fonti;
+    if (fonteAttiva !== 'tutte') {
+      fontiFiltrate = dati.fonti.filter(f => f.id === fonteAttiva);
+    }
+
+    fontiFiltrate.forEach((fonte, i) => {
+      const section = document.createElement('div');
+      section.className = 'feed-section';
+      section.style.animationDelay = `${i * 80}ms`;
+      section.innerHTML = buildFeedHTML(fonte);
+      container.appendChild(section);
+    });
+  }
+
+  function buildFeedHTML(fonte) {
+    const headerBadge = fonte.stato === 'errore'
+      ? `<span class="feed-err-badge">⚠ Non disponibile</span>`
+      : `<span class="feed-count">${fonte.notizie.length} notizie</span>`;
+
+    let body;
+    if (fonte.stato === 'errore') {
+      body = `<div class="errore-box">
+        <span class="err-ico">🚫</span>
+        <div>
+          <strong>Servizio momentaneamente non disponibile</strong><br>
+          <span style="opacity:0.7">${fonte.errore || 'Feed irraggiungibile. Riprovare più tardi.'}</span>
+        </div>
+      </div>`;
+    } else if (fonte.notizie.length === 0) {
+      body = `<div class="errore-box" style="border-left-color:var(--gold);color:var(--gold);background:#fffbf0">
+        <span class="err-ico">ℹ️</span>
+        <span>Nessuna notizia disponibile in questo momento.</span>
+      </div>`;
+    } else {
+      const cards = fonte.notizie.map(n => `
+        <div class="notizia-card">
+          <a href="${escapeHtml(n.link)}" target="_blank" rel="noopener">
+            <div class="notizia-titolo">${escapeHtml(n.titolo)}</div>
+          </a>
+          ${n.descrizione ? `<p class="notizia-desc">${escapeHtml(n.descrizione)}</p>` : ''}
+          <div class="notizia-meta">
+            <span>📅 ${n.data_it || '—'}</span>
+            ${n.link && n.link !== '#' ? `<span class="dot">·</span><a href="${escapeHtml(n.link)}" target="_blank" rel="noopener" style="color:var(--red);text-decoration:none">Leggi →</a>` : ''}
+          </div>
+        </div>`).join('');
+      body = `<div class="notizie-grid">${cards}</div>`;
+    }
+
+    return `
+      <div class="feed-header">
+        <h2>${fonte.icona} ${escapeHtml(fonte.nome)}</h2>
+        ${headerBadge}
+      </div>
+      ${body}`;
+  }
+
+  function renderErroreGlobale(msg) {
+    const container = document.getElementById('feeds-container');
+    container.style.display = 'block';
+    container.innerHTML = `<div class="errore-box" style="font-size:0.92rem;padding:1.5rem">
+      <span class="err-ico" style="font-size:2rem">🚫</span>
+      <div>
+        <strong style="font-size:1rem">Impossibile contattare il servizio API</strong><br>
+        Verificare la connessione o contattare l'amministratore di sistema.<br>
+        <span style="opacity:0.6;font-size:0.8rem">Dettaglio tecnico: ${escapeHtml(msg)}</span>
+      </div>
+    </div>`;
+  }
+
+  // ─── UI Helpers ──────────────────────────────────────────────────
+  function impostaStato(stato, testo) {
+    const dot  = document.getElementById('status-dot');
+    const txt  = document.getElementById('status-text');
+    dot.className = stato;
+    txt.textContent = testo;
+  }
+
+  function mostraToast(msg, errore = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = errore ? 'var(--red)' : 'var(--ink)';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ─── Filtri ──────────────────────────────────────────────────────
+  document.getElementById('filter-btns').addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('attivo'));
+    btn.classList.add('attivo');
+    fonteAttiva = btn.dataset.fonte;
+    caricaDati();
+  });
+
+  // ─── Auto-refresh ─────────────────────────────────────────────────
+  function avviaRefresh() {
+    clearInterval(timerRefresh);
+    timerRefresh = setInterval(() => caricaDati(), REFRESH_MS);
+  }
+
+  // ─── Init ─────────────────────────────────────────────────────────
+  caricaDati(true);
+  avviaRefresh();
+</script>
+</body>
+</html>
